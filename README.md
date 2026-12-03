@@ -9,6 +9,30 @@ A self-hosted relay and web dashboard for mobile engineers:
 
 No root, no CA certificate, no system-wide MITM. Your app reports its own traffic, or you route it through the relay's HTTP proxy.
 
+**Set up with a coding agent** (Claude Code, Codex, Cursor…): clone the repo, open the agent in it, and send one prompt:
+
+```
+Read SETUP.md and set up this project for me.
+```
+
+---
+
+## Demo
+
+**API inspector**: requests stream in live; JSON tree, body search, Server-Sent Events, image preview, WebSocket frames, filters. ([MP4](docs/media/api-demo.mp4))
+
+![API inspector walkthrough](docs/media/api-demo.gif)
+
+**Android remote control**: join with the 9-digit code, then tap, swipe and scroll the phone and browse its files. ([MP4](docs/media/device-demo.mp4))
+
+![Android remote control walkthrough](docs/media/device-demo.gif)
+
+| JSON tree (big integers stay exact) | Server-Sent Events |
+| :---: | :---: |
+| ![JSON response](docs/media/api-inspector.png) | ![SSE response](docs/media/api-sse.png) |
+| **Image preview** | **Setup guide with interceptor snippets** |
+| ![Image response](docs/media/api-image.png) | ![Setup guide](docs/media/api-guide.png) |
+
 ---
 
 ## Contents
@@ -157,6 +181,10 @@ Set the phone's Wi-Fi proxy (or the emulator's, see the guide's **Proxy** tab) t
 3. Turn on **Remote control** (Accessibility service) and tap **Start sharing**. Accept the screen-capture prompt and, the first time, the VPN prompt that enables traffic capture.
 4. The app shows a 9-digit session code. In the dashboard, open **Device** and enter it.
 
+| On the phone | In the dashboard |
+| :---: | :---: |
+| <img src="docs/media/phone-agent.png" alt="Remote Agent app" width="260"> | <img src="docs/media/device-remote.png" alt="Phone screen in the dashboard" width="560"> |
+
 Input: click to tap, drag to swipe, wheel to scroll, right-click for Back, type to enter text. The buttons under the screen send Home, Recents, Notifications, Lock and Wake. **Network** in the header opens the phone's traffic.
 
 Without the Accessibility service the session is view-only. The header shows `· view only (control is off)`.
@@ -164,6 +192,8 @@ Without the Accessibility service the session is view-only. The header shows `·
 ### Files
 
 **Files** in the header opens a panel under the phone screen, like Android Studio's Device Explorer: browse the phone's shared storage, double-click to open a folder or preview a file, download, upload (button or drag & drop), new folder, rename and delete. Keys: `Backspace` up, `Enter` open, `Delete` delete. Drag the panel's top edge to resize it.
+
+![Files panel](docs/media/device-files.png)
 
 The user turns on **Files** in Remote Agent once ("All files access" on Android 11+). Writes, renames and deletes are only allowed inside the storage home (`/storage/emulated/0`), never on the home itself. Other apps' private folders (`/data/data/<pkg>`) are out of reach: Android sandboxes them per app, and Android Studio only reaches them through `adb run-as` on debug builds.
 

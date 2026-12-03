@@ -9,6 +9,30 @@ Relay tự host kèm dashboard web, dành cho kỹ sư mobile:
 
 Không cần root, không cài CA, không MITM toàn hệ thống. App tự gửi traffic của nó lên, hoặc bạn cho traffic đi qua HTTP proxy của relay.
 
+**Setup bằng coding agent** (Claude Code, Codex, Cursor…): clone repo, mở agent trong thư mục repo và gửi đúng một câu:
+
+```
+Đọc SETUP.md và setup dự án này giúp tôi.
+```
+
+---
+
+## Demo
+
+**Soi API**: request hiện ngay khi app gọi; cây JSON, tìm trong body, Server-Sent Events, xem ảnh, frame WebSocket, bộ lọc. ([MP4](docs/media/api-demo.mp4))
+
+![Soi API](docs/media/api-demo.gif)
+
+**Điều khiển Android**: vào bằng mã 9 số, rồi chạm, vuốt, cuộn trên điện thoại và duyệt file của máy. ([MP4](docs/media/device-demo.mp4))
+
+![Điều khiển Android](docs/media/device-demo.gif)
+
+| Cây JSON (số nguyên lớn giữ đủ chữ số) | Server-Sent Events |
+| :---: | :---: |
+| ![Response JSON](docs/media/api-inspector.png) | ![Response SSE](docs/media/api-sse.png) |
+| **Xem ảnh** | **Hướng dẫn kết nối kèm code interceptor** |
+| ![Response ảnh](docs/media/api-image.png) | ![Hướng dẫn kết nối](docs/media/api-guide.png) |
+
 ---
 
 ## Mục lục
@@ -157,6 +181,10 @@ Gọi HTTP thường tới IP LAN cần cho phép cleartext ở bản debug (And
 3. Bật **Remote control** (Accessibility service) rồi bấm **Start sharing**. Đồng ý quyền quay màn hình và, ở lần đầu, quyền VPN để bắt traffic.
 4. App hiện mã phiên 9 số. Trên dashboard, mở **Device** và nhập mã.
 
+| Trên điện thoại | Trên dashboard |
+| :---: | :---: |
+| <img src="docs/media/phone-agent.png" alt="App Remote Agent" width="260"> | <img src="docs/media/device-remote.png" alt="Màn hình điện thoại trên dashboard" width="560"> |
+
 Thao tác: click để chạm, kéo để vuốt, lăn chuột để cuộn, chuột phải là Back, gõ phím để nhập chữ. Các nút dưới màn hình gửi Home, Recents, Notifications, Lock và Wake. Nút **Network** trên header mở traffic của điện thoại.
 
 Nếu chưa bật Accessibility service, phiên chỉ xem được. Header sẽ hiện `· view only (control is off)`.
@@ -164,6 +192,8 @@ Nếu chưa bật Accessibility service, phiên chỉ xem được. Header sẽ 
 ### Files
 
 Nút **Files** trên header mở panel dưới màn hình điện thoại, giống Device Explorer của Android Studio: duyệt bộ nhớ chung của máy, nháy đúp để mở thư mục hoặc xem trước file, tải về, upload (bằng nút hoặc kéo thả), tạo thư mục, đổi tên và xoá. Phím tắt: `Backspace` lên thư mục cha, `Enter` mở, `Delete` xoá. Kéo mép trên của panel để đổi chiều cao.
+
+![Panel Files](docs/media/device-files.png)
 
 Người dùng bật **Files** trong Remote Agent một lần ("Truy cập tất cả tệp" trên Android 11+). Ghi, đổi tên và xoá chỉ được làm bên trong thư mục gốc của bộ nhớ (`/storage/emulated/0`), không được đụng vào chính thư mục gốc. Thư mục riêng của app khác (`/data/data/<pkg>`) thì không vào được: Android cô lập từng app, Android Studio chỉ vào được nhờ `adb run-as` trên bản debug.
 
