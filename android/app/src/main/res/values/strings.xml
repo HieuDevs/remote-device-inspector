@@ -19,6 +19,9 @@
     <string name="start">Start sharing</string>
     <string name="stop">Stop sharing</string>
     <string name="enable_control">Turn on</string>
+    <string name="files_title">Files</string>
+    <string name="files_on">Your supporter can browse, download, upload and delete files in this phone\'s storage.</string>
+    <string name="files_off">Off. Turn it on to let your supporter see files in this phone\'s storage.</string>
     <string name="notification_channel">Screen sharing</string>
     <string name="notification_title">Sharing your screen</string>
 </resources>

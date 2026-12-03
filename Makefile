@@ -14,7 +14,7 @@ export HTTP_PORT DEVICE_PORT
 
 .DEFAULT_GOAL := help
 .PHONY: help dev server \
-        apk reinstall reverse run logcat tunnel tunnel-ssh tunnel-cf
+        apk reinstall reverse run logcat tunnel
 
 help:
 	@echo "Web + relay"
@@ -29,9 +29,7 @@ help:
 	@echo "  make logcat     - Stream agent logs"
 	@echo ""
 	@echo "Expose the relay over HTTPS"
-	@echo "  make tunnel     - ngrok"
-	@echo "  make tunnel-ssh - SSH tunnel (localhost.run), for firewalls that block tunnels"
-	@echo "  make tunnel-cf  - Cloudflare Tunnel"
+	@echo "  make tunnel     - Pinggy (SSH over :443, passes corporate firewalls; free tunnel lasts 60 min)"
 
 # --- web + relay -------------------------------------------------------------
 
@@ -67,11 +65,8 @@ logcat:
 
 # --- tunnels (cover both the WebSocket and the dashboard) --------------------
 
+# Pinggy over SSH on port 443. Free tunnels expire after 60 min and get a new
+# domain each run.
 tunnel:
-	ngrok http $(HTTP_PORT)
-
-tunnel-ssh:
-	ssh -o StrictHostKeyChecking=accept-new -R 80:localhost:$(HTTP_PORT) nokey@localhost.run
-
-tunnel-cf:
-	cloudflared tunnel --url http://localhost:$(HTTP_PORT) --protocol http2
+	ssh -p 443 -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
+		-R0:localhost:$(HTTP_PORT) qr@a.pinggy.io

@@ -1,4 +1,4 @@
-// Agent over WebSocket (e.g. behind Cloudflare Tunnel / any wss reverse proxy).
+// Agent over WebSocket (e.g. behind a Pinggy tunnel / any wss reverse proxy).
 // The agent dials wss://host/device and speaks the exact same framed protocol
 // as the raw-TCP path, so the session logic is shared.
 

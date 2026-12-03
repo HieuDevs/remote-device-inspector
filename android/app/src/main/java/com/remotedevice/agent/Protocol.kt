@@ -16,7 +16,9 @@ object Protocol {
     const val CONTROL = 0x20    // ← relay  JSON from viewer
     const val VIEWERS = 0x21    // ← relay  JSON {count}
     const val KEYFRAME = 0x22   // ← relay  (empty)
+    const val FS = 0x23         // ← relay  JSON file operation (see FileOps)
     const val APILOG = 0x30     // → relay  JSON network flow record (one per line)
+    const val FSRES = 0x31      // → relay  JSON file operation result
 
     const val FLAG_CONFIG = 1   // SPS/PPS, needed before any frame can be decoded
     const val FLAG_KEY = 2      // IDR frame, decodable on its own

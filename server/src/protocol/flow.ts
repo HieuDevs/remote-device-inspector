@@ -74,7 +74,58 @@ export interface DeviceInfo {
 export type ViewerMessage =
   | { type: 'status'; online: boolean; control: boolean; info?: DeviceInfo; debug?: boolean }
   | { type: 'meta'; width?: number; height?: number }
-  | { type: 'api'; flow: Flow };
+  | { type: 'api'; flow: Flow }
+  | ({ type: 'fs' } & FsResponse);
+
+// --- Files on the device (viewer → relay → agent and back) -----------------
+
+/** One file operation. `id` pairs the reply with its request. Paths are absolute
+ *  on the device. Writes and deletes are only allowed under the storage home. */
+export type FsOp =
+  | { op: 'roots' }
+  | { op: 'list'; path: string }
+  /** read `len` bytes (agent caps it at 1 MB) from `offset` */
+  | { op: 'read'; path: string; offset: number; len: number }
+  /** base64 chunk at `offset`; offset 0 creates / truncates the file */
+  | { op: 'write'; path: string; offset: number; data: string }
+  /** recursive for folders */
+  | { op: 'delete'; path: string }
+  | { op: 'mkdir'; path: string }
+  | { op: 'rename'; path: string; to: string }
+  /** app source only: a Hive box file (.hive) as JSON, read through the app's adapters */
+  | { op: 'hive'; path: string };
+
+/** Where the files live: the phone's shared storage (default) or the private
+ *  folder of an app in support mode, which serves its own files. */
+export type FsSource = 'storage' | 'app';
+
+export type FsRequest = { t: 'fs'; id: number; src?: FsSource } & FsOp;
+
+export interface FsEntry {
+  name: string;
+  dir: boolean;
+  size: number;
+  /** last modified, epoch ms */
+  mtime: number;
+}
+
+export interface FsResponse {
+  id: number;
+  ok: boolean;
+  error?: string;
+  /** roots: storage home and whether the user granted files access */
+  home?: string;
+  access?: boolean;
+  /** roots (storage): an app in support mode, if one is polling the agent */
+  app?: { connected: boolean; name: string };
+  /** list */
+  path?: string;
+  entries?: FsEntry[];
+  /** read: base64 chunk, total file size, last chunk */
+  data?: string;
+  size?: number;
+  eof?: boolean;
+}
 
 /** Control messages a viewer sends to the device (via the relay). */
 export type ControlMessage =
@@ -82,7 +133,8 @@ export type ControlMessage =
   | { t: 'key'; k: string }
   | { t: 'type'; s: string }
   | { t: 'keyframe' }
-  | { t: 'gesture'; [k: string]: unknown };
+  | { t: 'gesture'; [k: string]: unknown }
+  | FsRequest;
 
 /** POST /exec request and response. */
 export interface ExecSpec {

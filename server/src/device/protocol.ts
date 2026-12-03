@@ -10,7 +10,9 @@ export const T = {
   CONTROL: 0x20, // relay → device  JSON (from viewer)
   VIEWERS: 0x21, // relay → device  JSON {count}
   KEYFRAME: 0x22, // relay → device  (empty) ask encoder for an IDR frame
+  FS: 0x23, // relay → device  JSON file operation {id: "<viewer>.<n>", op, …}
   APILOG: 0x30, // device → relay  JSON network flow record
+  FSRES: 0x31, // device → relay  JSON file operation result {id, ok, …}
 } as const;
 
 export const FLAG_CONFIG = 1;

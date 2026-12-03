@@ -5,10 +5,11 @@ main { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .app.dock-side main { flex-direction: row; }
 .app.dock-band main { flex-direction: column; }
 .app.dock-left #net, .app.dock-top #net { order: -1; }
-.viewer { flex: 1; display: flex; min-width: 0; min-height: 0; padding: 12px; gap: 12px; justify-content: center; align-items: flex-start; overflow: auto; }
+.viewer { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.viewer-main { flex: 1; display: flex; min-width: 0; min-height: 0; padding: 12px; gap: 12px; justify-content: center; align-items: flex-start; overflow: auto; }
 
 #stage { position: relative; display: inline-flex; max-width: 100%; max-height: 100%; }
-#screen { max-width: 100%; max-height: calc(100vh - 90px); width: auto; height: auto; background: #000; border-radius: 12px; touch-action: none; outline: none; cursor: none; }
+#screen { max-width: 100%; max-height: calc(100vh - 90px - var(--files-h, 0px)); width: auto; height: auto; background: #000; border-radius: 12px; touch-action: none; outline: none; cursor: none; }
 #screen:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 #overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 12px; }
 #cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0; transition: opacity .15s, transform .06s ease-out; will-change: transform; }

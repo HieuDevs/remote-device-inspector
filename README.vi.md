@@ -152,7 +152,7 @@ Gọi HTTP thường tới IP LAN cần cho phép cleartext ở bản debug (And
    | :--- | :--- |
    | Emulator hoặc USB | `127.0.0.1:7000` (TCP qua `adb reverse`) |
    | Cùng Wi-Fi | `<IP LAN>:7000` |
-   | Ở bất cứ đâu | Domain public từ `make tunnel-cf` / `make tunnel` / `make tunnel-ssh`. Agent tự chuyển sang `wss://<domain>/device`. |
+   | Ở bất cứ đâu | Domain public từ `make tunnel` (dạng `xxxx.free.pinggy.net`). Agent tự chuyển sang `wss://<domain>/device`. |
 
 3. Bật **Remote control** (Accessibility service) rồi bấm **Start sharing**. Đồng ý quyền quay màn hình và, ở lần đầu, quyền VPN để bắt traffic.
 4. App hiện mã phiên 9 số. Trên dashboard, mở **Device** và nhập mã.
@@ -160,6 +160,14 @@ Gọi HTTP thường tới IP LAN cần cho phép cleartext ở bản debug (And
 Thao tác: click để chạm, kéo để vuốt, lăn chuột để cuộn, chuột phải là Back, gõ phím để nhập chữ. Các nút dưới màn hình gửi Home, Recents, Notifications, Lock và Wake. Nút **Network** trên header mở traffic của điện thoại.
 
 Nếu chưa bật Accessibility service, phiên chỉ xem được. Header sẽ hiện `· view only (control is off)`.
+
+### Files
+
+Nút **Files** trên header mở panel dưới màn hình điện thoại, giống Device Explorer của Android Studio: duyệt bộ nhớ chung của máy, nháy đúp để mở thư mục hoặc xem trước file, tải về, upload (bằng nút hoặc kéo thả), tạo thư mục, đổi tên và xoá. Phím tắt: `Backspace` lên thư mục cha, `Enter` mở, `Delete` xoá. Kéo mép trên của panel để đổi chiều cao.
+
+Người dùng bật **Files** trong Remote Agent một lần ("Truy cập tất cả tệp" trên Android 11+). Ghi, đổi tên và xoá chỉ được làm bên trong thư mục gốc của bộ nhớ (`/storage/emulated/0`), không được đụng vào chính thư mục gốc. Thư mục riêng của app khác (`/data/data/<pkg>`) thì không vào được: Android cô lập từng app, Android Studio chỉ vào được nhờ `adb run-as` trên bản debug.
+
+**Dữ liệu app.** Một app có thể tự mở thư mục riêng của nó khi người dùng bật chế độ hỗ trợ. App tự quyết định cách bật chế độ hỗ trợ (nên mặc định tắt và có giới hạn thời gian); cùng công tắc đó có thể gửi API của app sang panel Network. App long-poll agent ở `127.0.0.1:8899` (`GET /fs/poll`, `POST /fs/result`) và tự chạy từng lệnh trên file của nó. Trên panel, chọn **<app> data** cạnh **Phone storage**; chấm xanh nghĩa là app đang kết nối. Thay đổi chỉ được làm bên trong thư mục của app.
 
 ---
 
@@ -223,7 +231,9 @@ Mọi frame, cả hai chiều: `u8 type | u32 BE length | payload`, tối đa 8 
 | `0x20 CONTROL` | relay → device | JSON điều khiển từ viewer |
 | `0x21 VIEWERS` | relay → device | JSON `{count}` |
 | `0x22 KEYFRAME` | relay → device | rỗng; yêu cầu một frame IDR |
+| `0x23 FS` | relay → device | JSON `{id, op, path, …}` (`roots`, `list`, `read`, `write`, `delete`, `mkdir`, `rename`) |
 | `0x30 APILOG` | device → relay | JSON bản ghi flow |
+| `0x31 FSRES` | device → relay | JSON `{id, ok, error?, …}` |
 
 Device kết nối lại trong vòng 10 phút sẽ giữ nguyên mã phiên (theo `deviceId`).
 
@@ -294,7 +304,7 @@ Quy ước:
 | `make apk` | Build APK debug |
 | `make run` | `adb reverse`, cài lại và mở agent |
 | `make reinstall` / `make reverse` / `make logcat` | Cài lại, forward cổng `:7000`, xem log agent |
-| `make tunnel-cf` / `make tunnel` / `make tunnel-ssh` | Mở `:8080` ra HTTPS (Cloudflare / ngrok / localhost.run) |
+| `make tunnel` | Mở `:8080` ra HTTPS qua Pinggy (SSH cổng 443, đi qua được tường lửa công ty; bản free sống 60 phút, mỗi lần chạy đổi domain) |
 
 ---
 

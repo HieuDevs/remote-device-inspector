@@ -152,7 +152,7 @@ Set the phone's Wi-Fi proxy (or the emulator's, see the guide's **Proxy** tab) t
    | :--- | :--- |
    | Emulator or USB | `127.0.0.1:7000` (raw TCP over `adb reverse`) |
    | Same Wi-Fi | `<your LAN IP>:7000` |
-   | Anywhere | A public domain from `make tunnel-cf` / `make tunnel` / `make tunnel-ssh`. The agent switches to `wss://<domain>/device`. |
+   | Anywhere | A public domain from `make tunnel` (e.g. `xxxx.free.pinggy.net`). The agent switches to `wss://<domain>/device`. |
 
 3. Turn on **Remote control** (Accessibility service) and tap **Start sharing**. Accept the screen-capture prompt and, the first time, the VPN prompt that enables traffic capture.
 4. The app shows a 9-digit session code. In the dashboard, open **Device** and enter it.
@@ -160,6 +160,14 @@ Set the phone's Wi-Fi proxy (or the emulator's, see the guide's **Proxy** tab) t
 Input: click to tap, drag to swipe, wheel to scroll, right-click for Back, type to enter text. The buttons under the screen send Home, Recents, Notifications, Lock and Wake. **Network** in the header opens the phone's traffic.
 
 Without the Accessibility service the session is view-only. The header shows `· view only (control is off)`.
+
+### Files
+
+**Files** in the header opens a panel under the phone screen, like Android Studio's Device Explorer: browse the phone's shared storage, double-click to open a folder or preview a file, download, upload (button or drag & drop), new folder, rename and delete. Keys: `Backspace` up, `Enter` open, `Delete` delete. Drag the panel's top edge to resize it.
+
+The user turns on **Files** in Remote Agent once ("All files access" on Android 11+). Writes, renames and deletes are only allowed inside the storage home (`/storage/emulated/0`), never on the home itself. Other apps' private folders (`/data/data/<pkg>`) are out of reach: Android sandboxes them per app, and Android Studio only reaches them through `adb run-as` on debug builds.
+
+**App data.** An app can serve its own private folder when its user turns on support mode. The app decides how support mode is turned on (keep it off by default and time-limited); the same switch can send its API calls to the Network panel. The app long-polls the agent on `127.0.0.1:8899` (`GET /fs/poll`, `POST /fs/result`) and runs each request on its own files. In the panel, pick **<app> data** next to **Phone storage**; the dot is green while the app is connected. Changes stay inside the app folder.
 
 ---
 
@@ -223,7 +231,9 @@ Every frame, in both directions: `u8 type | u32 BE length | payload`, max 8 MB. 
 | `0x20 CONTROL` | relay → device | Control JSON from a viewer |
 | `0x21 VIEWERS` | relay → device | JSON `{count}` |
 | `0x22 KEYFRAME` | relay → device | empty; request an IDR frame |
+| `0x23 FS` | relay → device | JSON `{id, op, path, …}` (`roots`, `list`, `read`, `write`, `delete`, `mkdir`, `rename`) |
 | `0x30 APILOG` | device → relay | JSON flow record |
+| `0x31 FSRES` | device → relay | JSON `{id, ok, error?, …}` |
 
 A device that reconnects within 10 minutes keeps its session code (keyed by `deviceId`).
 
@@ -294,7 +304,7 @@ Conventions:
 | `make apk` | Build the debug APK |
 | `make run` | `adb reverse`, reinstall and launch the agent |
 | `make reinstall` / `make reverse` / `make logcat` | Reinstall, port-forward `:7000`, agent logs |
-| `make tunnel-cf` / `make tunnel` / `make tunnel-ssh` | Expose `:8080` over HTTPS (Cloudflare / ngrok / localhost.run) |
+| `make tunnel` | Expose `:8080` over HTTPS via Pinggy (SSH on :443, passes corporate firewalls; free tunnel lasts 60 min, new domain each run) |
 
 ---
 

@@ -4,7 +4,7 @@
 
 import crypto from 'node:crypto';
 import type { WebSocket } from 'ws';
-import type { DeviceInfo, ViewerMessage } from '../protocol/flow.js';
+import type { DeviceInfo, FsOp, FsResponse, FsSource, ViewerMessage } from '../protocol/flow.js';
 import { log } from '../log.js';
 import { FLAG_CONFIG, FLAG_KEY, FrameParser, T, encodeFrame } from './protocol.js';
 
@@ -36,6 +36,9 @@ const sessions = new Map<string, Session>();
 const codeByDevice = new Map<string, string>();
 /** viewers that must wait for the next keyframe (decoder cannot resume mid-GOP) */
 const needKey = new WeakSet<WebSocket>();
+/** Each viewer gets a tag so a file reply goes back to the viewer that asked. */
+const viewerTag = new WeakMap<WebSocket, string>();
+let tagSeq = 0;
 
 export const findSession = (code: string): Session | undefined => sessions.get(code);
 
@@ -138,6 +141,9 @@ export class DeviceConnection {
       case T.APILOG:
         broadcast(session, { type: 'api', flow: JSON.parse(payload.toString('utf8')) });
         break;
+      case T.FSRES:
+        replyFs(session, JSON.parse(payload.toString('utf8')));
+        break;
       case T.HEARTBEAT: {
         const control = !!JSON.parse(payload.toString('utf8')).control;
         if (control !== session.control) {
@@ -203,4 +209,27 @@ export function addViewer(session: Session, ws: WebSocket): void {
 export function removeViewer(session: Session, ws: WebSocket): void {
   session.viewers.delete(ws);
   notifyViewerCount(session);
+}
+
+// --- files ----------------------------------------------------------------
+
+/** Forward a viewer's file operation to the device, tagging the id with the viewer. */
+export function forwardFs(session: Session, ws: WebSocket, id: number, op: FsOp & { src?: FsSource }): void {
+  if (!session.transport) {
+    ws.send(JSON.stringify({ type: 'fs', id, ok: false, error: 'The phone is offline' }));
+    return;
+  }
+  let tag = viewerTag.get(ws);
+  if (!tag) viewerTag.set(ws, (tag = String(++tagSeq)));
+  sendDevice(session, T.FS, { ...op, id: `${tag}.${id}` });
+}
+
+/** A device reply: route it to the viewer whose tag prefixes the id. */
+function replyFs(session: Session, res: Omit<FsResponse, 'id'> & { id: string }): void {
+  const [tag, n] = String(res.id).split('.');
+  for (const ws of session.viewers) {
+    if (viewerTag.get(ws) !== tag) continue;
+    ws.send(JSON.stringify({ ...res, type: 'fs', id: Number(n) }));
+    return;
+  }
 }

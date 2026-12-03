@@ -22,6 +22,9 @@ export interface Size {
 interface LayoutState {
   dock: Pos;
   netOpen: boolean;
+  /** Files panel under the phone screen, and its height (px) */
+  filesOpen: boolean;
+  filesSize?: number;
   /** panel width (side dock) / height (band dock), px */
   netSize: { side?: number; band?: number };
   detailPos: Record<DetailCtx, Pos>;
@@ -34,6 +37,8 @@ interface LayoutState {
 
   setDock(p: Pos): void;
   setNetOpen(open: boolean): void;
+  setFilesOpen(open: boolean): void;
+  setFilesSize(px: number): void;
   setNetSize(axis: 'side' | 'band', px: number): void;
   setDetailPos(ctx: DetailCtx, p: Pos): void;
   setDetailSize(axis: 'col' | 'row', px: number): void;
@@ -47,6 +52,7 @@ export const useLayout = create<LayoutState>()(
     (set) => ({
       dock: 'right',
       netOpen: false,
+      filesOpen: false,
       netSize: {},
       detailPos: { side: 'bottom', wide: 'right' },
       detailSize: {},
@@ -56,6 +62,8 @@ export const useLayout = create<LayoutState>()(
 
       setDock: (dock) => set({ dock }),
       setNetOpen: (netOpen) => set({ netOpen }),
+      setFilesOpen: (filesOpen) => set({ filesOpen }),
+      setFilesSize: (filesSize) => set({ filesSize }),
       setNetSize: (axis, px) => set((s) => ({ netSize: { ...s.netSize, [axis]: px } })),
       setDetailPos: (ctx, p) => set((s) => ({ detailPos: { ...s.detailPos, [ctx]: p } })),
       setDetailSize: (axis, px) => set((s) => ({ detailSize: { ...s.detailSize, [axis]: px } })),

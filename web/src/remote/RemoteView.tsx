@@ -4,8 +4,10 @@
 // it shows how to connect.
 
 import { ArrowLeft, Bell, Circle, Lock, Square, Sun } from 'lucide-react';
-import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { clamp } from '../lib/format';
+import { useLayout } from '../store/layout';
+import { FilesPanel } from './FilesPanel';
 import { relay, useSession } from './session';
 
 const KEYS: [key: string, label: string, icon: ReactNode][] = [
@@ -52,6 +54,9 @@ function ConnectCard() {
 
 export function RemoteView() {
   const connected = useSession((s) => s.connected);
+  const filesOpen = useLayout((s) => s.filesOpen);
+  const filesSize = useLayout((s) => s.filesSize) ?? 300;
+  const showFiles = connected && filesOpen;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -197,7 +202,8 @@ export function RemoteView() {
   // The canvas stays mounted (the decoder draws into it); it is only hidden
   // while there is no session.
   return (
-    <div className="viewer">
+    <div className="viewer" style={showFiles ? ({ '--files-h': `${filesSize}px` } as CSSProperties) : undefined}>
+      <div className="viewer-main">
       {!connected && <ConnectCard />}
       <div id="stage" ref={stage} hidden={!connected}>
         <canvas id="screen" ref={canvas} width={360} height={780} tabIndex={0} />
@@ -211,6 +217,8 @@ export function RemoteView() {
           <p className="hint">Click to tap, drag to swipe, scroll to scroll, right-click for Back, type to enter text.</p>
         </nav>
       )}
+      </div>
+      {showFiles && <FilesPanel />}
     </div>
   );
 }

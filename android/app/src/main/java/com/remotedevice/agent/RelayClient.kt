@@ -26,7 +26,7 @@ import javax.net.ssl.SSLSocketFactory
  * (`u8 type | u32 len | payload`):
  *
  *   • raw TCP          — LAN / emulator, lowest latency (the original path).
- *   • WebSocket (wss)  — for tunnels such as Cloudflare Tunnel or any HTTPS
+ *   • WebSocket (wss)  — for tunnels such as Pinggy or any HTTPS
  *                        reverse proxy, which forward WebSocket but not raw TCP.
  *
  * Which one is used is decided purely by [RelayAddress]. A tiny RFC 6455 client
@@ -48,6 +48,7 @@ class RelayClient(
         fun onViewers(count: Int)
         fun onKeyFrameRequest()
         fun onControl(msg: JSONObject)
+        fun onFs(msg: JSONObject)
     }
 
     private class Packet(val bytes: ByteArray, val droppable: Boolean)
@@ -182,6 +183,7 @@ class RelayClient(
                 Protocol.VIEWERS -> listener.onViewers(json().getInt("count"))
                 Protocol.KEYFRAME -> listener.onKeyFrameRequest()
                 Protocol.CONTROL -> listener.onControl(json())
+                Protocol.FS -> listener.onFs(json())
                 else -> Log.w(TAG, "unknown frame type $type")
             }
         }

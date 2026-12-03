@@ -1,0 +1,47 @@
+/* Files panel: a band under the phone screen (height = --files-h on .viewer). */
+#files { position: relative; flex: 0 0 var(--files-h, 300px); display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-top: 1px solid var(--line); outline: none; }
+
+/* Top-edge resizer, same look as the DevTools panel's */
+#filesResize { position: absolute; z-index: 10; left: 0; top: -5px; width: 100%; height: 10px; cursor: row-resize; }
+#filesResize::after { content: ""; position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 38px; height: 6px; border-radius: 999px; background: var(--muted); opacity: .8; box-shadow: 0 0 0 1.5px var(--panel); }
+#filesResize:hover, #filesResize.drag { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+#filesResize:hover::after, #filesResize.drag::after { background: var(--accent); opacity: 1; }
+
+.files-tools { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.files-tools .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+.files-tools .ibtn:disabled { opacity: .4; cursor: default; }
+.files-tools .ibtn.danger:not(:disabled):hover { color: var(--err); }
+.files-path { flex: 1; min-width: 180px; display: flex; }
+.files-path input { flex: 1; min-width: 0; font: inherit; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: inherit; }
+.files-path input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+.files-body { flex: 1; display: flex; min-height: 0; }
+.files-list { position: relative; flex: 1 1 0; min-width: 0; overflow: auto; }
+.files-list.drop { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.files-list table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.files-list th { position: sticky; top: 0; z-index: 1; background: var(--soft); color: var(--muted); font-weight: 600; text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.files-list td { padding: 4px 10px; white-space: nowrap; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); cursor: default; user-select: none; }
+.files-list .num { text-align: right; font-variant-numeric: tabular-nums; width: 90px; }
+.files-list .time { color: var(--muted); font-variant-numeric: tabular-nums; width: 150px; }
+.files-list td.name { display: flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis; }
+.files-list td.name span { overflow: hidden; text-overflow: ellipsis; }
+.files-list td.name .dir { color: #eab308; }
+.files-list tr:hover td { background: var(--soft); }
+.files-list tr.sel td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.files-empty, .files-error { padding: 18px; text-align: center; color: var(--muted); font-size: 12px; }
+.files-error { color: var(--err); }
+
+.files-preview { flex: 0 0 48%; min-width: 280px; display: flex; flex-direction: column; border-left: 1px solid var(--line); overflow: auto; }
+.files-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+.files-preview-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.files-foot { padding: 4px 12px; border-top: 1px solid var(--line); background: var(--soft); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files-foot .busy { color: var(--accent); font-weight: 600; }
+
+.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Source switch: phone storage / app data (dot = app in support mode) */
+.files-tools .seg { margin-right: 6px; }
+.files-tools .seg .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .6; }
+.files-tools .seg .dot.on { background: var(--ok); opacity: 1; box-shadow: 0 0 5px var(--ok); }

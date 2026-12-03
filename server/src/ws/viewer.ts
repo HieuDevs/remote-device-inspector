@@ -4,13 +4,17 @@
 
 import type { IncomingMessage } from 'node:http';
 import { WebSocketServer } from 'ws';
+import type { FsOp, FsSource } from '../protocol/flow.js';
 import { log } from '../log.js';
 import { T } from '../device/protocol.js';
-import { addViewer, findSession, removeViewer, sendDevice } from '../device/sessions.js';
+import { addViewer, findSession, forwardFs, removeViewer, sendDevice } from '../device/sessions.js';
 import { addDebugViewer, removeDebugViewer } from '../debug/hub.js';
 
 const MAX_CONTROL = 4096;
 const CONTROL_TYPES = new Set(['down', 'move', 'up', 'gesture', 'key', 'type', 'keyframe']);
+/** File operations carry upload chunks (512 KB of base64 + JSON). */
+const MAX_FS_MESSAGE = 1024 * 1024;
+const FS_OPS = new Set(['roots', 'list', 'read', 'write', 'delete', 'mkdir', 'rename', 'hive']);
 
 // Brute-force guard on session codes: N wrong codes per IP per window.
 const FAIL_LIMIT = 20;
@@ -30,7 +34,7 @@ function recordFailure(ip: string): void {
 }
 
 export function createViewerWss(): WebSocketServer {
-  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_CONTROL });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FS_MESSAGE });
 
   wss.on('connection', (ws, req: IncomingMessage) => {
     const ip = req.socket.remoteAddress || '';
@@ -56,10 +60,18 @@ export function createViewerWss(): WebSocketServer {
 
     ws.on('message', (data, isBinary) => {
       const buf = data as Buffer;
-      if (isBinary || buf.length > MAX_CONTROL) return;
-      let msg: { t?: string } | null;
+      if (isBinary) return;
+      let msg: { t?: string; id?: unknown; op?: unknown } | null;
       try { msg = JSON.parse(buf.toString('utf8')); } catch { return; }
-      if (!msg || !CONTROL_TYPES.has(String(msg.t))) return;
+      if (!msg) return;
+      if (msg.t === 'fs') {
+        if (typeof msg.id !== 'number' || !FS_OPS.has(String(msg.op))) return;
+        const { t: _t, id, ...op } = msg as { t: string; id: number; src?: unknown };
+        if (op.src !== undefined && op.src !== 'app' && op.src !== 'storage') return;
+        forwardFs(session, ws, id, op as FsOp & { src?: FsSource });
+        return;
+      }
+      if (buf.length > MAX_CONTROL || !CONTROL_TYPES.has(String(msg.t))) return;
       sendDevice(session, T.CONTROL, msg);
     });
     ws.on('close', () => {

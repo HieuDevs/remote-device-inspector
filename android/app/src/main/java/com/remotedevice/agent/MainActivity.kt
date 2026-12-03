@@ -31,6 +31,9 @@ class MainActivity : Activity() {
     private lateinit var controlState: TextView
     private lateinit var controlChip: TextView
     private lateinit var enableControl: Button
+    private lateinit var filesState: TextView
+    private lateinit var filesChip: TextView
+    private lateinit var enableFiles: Button
 
     private lateinit var projectionManager: MediaProjectionManager
 
@@ -51,6 +54,9 @@ class MainActivity : Activity() {
         controlState = findViewById(R.id.controlState)
         controlChip = findViewById(R.id.controlChip)
         enableControl = findViewById(R.id.enableControl)
+        filesState = findViewById(R.id.filesState)
+        filesChip = findViewById(R.id.filesChip)
+        enableFiles = findViewById(R.id.enableFiles)
 
         // Default assumes the device is attached to the dev machine over adb
         // and `adb reverse tcp:7000 tcp:7000` is set up (see the Makefile): then
@@ -77,7 +83,34 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             Toast.makeText(this, "Turn on \"${getString(R.string.control_service_label)}\"", Toast.LENGTH_LONG).show()
         }
+        enableFiles.setOnClickListener { requestFilesAccess() }
         ShareState.listener = { runOnUiThread(::render) }
+    }
+
+    /** Android 11+: the "All files access" settings page for this app; older: the storage permission. */
+    private fun requestFilesAccess() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+            try {
+                startActivity(intent)
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+            Toast.makeText(this, "Find \"${getString(R.string.app_name)}\" and turn on access to all files", Toast.LENGTH_LONG).show()
+        } else {
+            requestPermissions(
+                arrayOf(
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                ),
+                REQ_FILES,
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        render()
     }
 
     override fun onResume() {
@@ -165,6 +198,11 @@ class MainActivity : Activity() {
         controlChip.visibility = if (control) View.VISIBLE else View.GONE
         enableControl.visibility = if (control) View.GONE else View.VISIBLE
 
+        val files = FileOps.hasAccess(this)
+        filesState.setText(if (files) R.string.files_on else R.string.files_off)
+        filesChip.visibility = if (files) View.VISIBLE else View.GONE
+        enableFiles.visibility = if (files) View.GONE else View.VISIBLE
+
     }
 
     private fun prefs() = getSharedPreferences("ui", MODE_PRIVATE)
@@ -187,5 +225,6 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PROJECTION = 100
         private const val REQ_VPN = 101
+        private const val REQ_FILES = 102
     }
 }

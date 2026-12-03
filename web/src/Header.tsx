@@ -1,4 +1,4 @@
-import { Activity, Network, Smartphone, Unplug } from 'lucide-react';
+import { Activity, FolderOpen, Network, Smartphone, Unplug } from 'lucide-react';
 import { relay, useSession } from './remote/session';
 import { useLayout } from './store/layout';
 import { type Mode, useModeData, useNet } from './store/net';
@@ -8,6 +8,8 @@ export function Header({ onMode }: { onMode(m: Mode): void }) {
   const { status, tone, connected } = useSession();
   const netOpen = useLayout((s) => s.netOpen);
   const setNetOpen = useLayout((s) => s.setNetOpen);
+  const filesOpen = useLayout((s) => s.filesOpen);
+  const setFilesOpen = useLayout((s) => s.setFilesOpen);
   const count = useModeData().order.length;
   const remote = mode === 'remote';
 
@@ -26,6 +28,9 @@ export function Header({ onMode }: { onMode(m: Mode): void }) {
         <>
           <button type="button" className={`ibtn${netOpen ? ' primary' : ''}`} title="The phone's requests" onClick={() => setNetOpen(!netOpen)}>
             <Network size={14} /> Network{count ? ` · ${count}` : ''}
+          </button>
+          <button type="button" className={`ibtn${filesOpen ? ' primary' : ''}`} title="Files on the phone" onClick={() => setFilesOpen(!filesOpen)}>
+            <FolderOpen size={14} /> Files
           </button>
           <button type="button" className="ibtn" onClick={() => relay.leave()}>
             <Unplug size={14} /> Disconnect

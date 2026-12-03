@@ -3,7 +3,7 @@
 // standalone ingest feed and reconnects on its own.
 
 import { create } from 'zustand';
-import type { ControlMessage, DeviceInfo, ViewerMessage } from '@proto/flow';
+import type { ControlMessage, DeviceInfo, FsResponse, ViewerMessage } from '@proto/flow';
 import { type Mode, enqueueFlow, useNet } from '../store/net';
 import { VideoPipe, webCodecsSupported } from './video';
 
@@ -22,6 +22,12 @@ export const useSession = create<SessionState>()(() => ({ status: 'Not connected
 
 const setStatus = (status: string, tone: Tone = 'idle') => useSession.setState({ status, tone });
 
+/** File replies go to the files client (fs.ts), which also fails its pending calls on close. */
+export interface FsHandler {
+  message(res: FsResponse): void;
+  closed(): void;
+}
+
 const CLOSE_REASONS: Record<number, string> = {
   4404: 'Wrong session code',
   4429: 'Too many wrong attempts. Try again in 10 minutes',
@@ -34,6 +40,7 @@ class RelaySession {
   private reconnectTimer = 0;
   private device: { online: boolean; control: boolean; info?: DeviceInfo } = { online: false, control: false };
   private fps = 0;
+  private fs: FsHandler | null = null;
   readonly video = new VideoPipe(() => this.send({ t: 'keyframe' }));
 
   constructor() {
@@ -70,11 +77,14 @@ class RelaySession {
         this.refreshStatus();
       } else if (msg.type === 'api') {
         enqueueFlow(msg.flow, 'remote');
+      } else if (msg.type === 'fs') {
+        this.fs?.message(msg);
       }
     };
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.ws = null;
+      this.fs?.closed();
       setStatus('Not connected');
       useSession.setState({ connected: false, error: CLOSE_REASONS[ev.code] || '' });
       useNet.getState().setRecording(false, 'remote');
@@ -84,6 +94,14 @@ class RelaySession {
   leave(): void {
     this.disconnect();
     setStatus('Not connected');
+  }
+
+  setFsHandler(handler: FsHandler): void {
+    this.fs = handler;
+  }
+
+  isOpen(): boolean {
+    return this.ws?.readyState === WebSocket.OPEN;
   }
 
   send(msg: ControlMessage): void {
@@ -126,6 +144,7 @@ class RelaySession {
     const ws = this.ws;
     this.ws = null; // handlers ignore events from a socket that is no longer current
     ws?.close();
+    this.fs?.closed();
     this.video.reset();
     useSession.setState({ connected: false });
   }

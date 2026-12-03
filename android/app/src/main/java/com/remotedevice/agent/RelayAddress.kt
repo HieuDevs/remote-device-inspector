@@ -6,7 +6,7 @@ package com.remotedevice.agent
  *   10.0.2.2:7000            → raw TCP   (emulator / LAN, unchanged behaviour)
  *   192.168.1.10:7000        → raw TCP   (host:port with a numeric port)
  *   relay.example.com        → wss://relay.example.com/device   (tunnel / VPS+TLS)
- *   abc.trycloudflare.com    → wss://…/device
+ *   abc.free.pinggy.net      → wss://…/device
  *   ws://host:8080           → plain WebSocket (explicit)
  *   wss://host[/path]        → secure WebSocket (explicit)
  *   tcp://host:port          → raw TCP (explicit)
@@ -14,7 +14,7 @@ package com.remotedevice.agent
  * Rule of thumb: a bare "host:port" with a numeric port stays raw TCP for
  * backward compatibility; anything that looks like a domain without a port is
  * assumed to be a tunnel endpoint and dialled over wss, which is what passes
- * cleanly through Cloudflare Tunnel and ordinary HTTPS reverse proxies.
+ * cleanly through Pinggy tunnels and ordinary HTTPS reverse proxies.
  */
 data class RelayAddress(
     val ws: Boolean,

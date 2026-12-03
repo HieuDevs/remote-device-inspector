@@ -26,6 +26,11 @@ import java.util.concurrent.atomic.AtomicInteger
  * Wire format: an ordinary HTTP/1.1 POST whose body is one JSON object, or an
  * array of them, with fields: method, url, reqHeaders, reqBody, status,
  * respHeaders, respBody, ms, app (all optional except url).
+ *
+ * The same port carries the app-data channel (see AppBridge):
+ *   GET  /fs/poll?app=<name>  long poll: 200 + one file request, or 204
+ *   POST /fs/result           the app's reply to that request
+ *   GET  /fs/bye              the app left support mode
  */
 object InspectorBridge {
     const val PORT = 8899
@@ -64,11 +69,19 @@ object InspectorBridge {
         try {
             c.use {
                 val ins = it.getInputStream()
-                val (method, contentLength) = readHead(ins)
+                val (method, target, contentLength) = readHead(ins)
                 val body = if (method == "POST" && contentLength > 0) readBody(ins, contentLength) else ""
-                if (body.isNotEmpty()) ingest(body)
+                val path = target.substringBefore('?')
+                var reply: String? = null
+                when {
+                    method == "GET" && path == "/fs/poll" ->
+                        reply = AppBridge.poll(query(target, "app"))?.toString()
+                    method == "POST" && path == "/fs/result" -> AppBridge.result(body)
+                    path == "/fs/bye" -> AppBridge.bye()
+                    body.isNotEmpty() -> ingest(body)
+                }
                 it.getOutputStream().apply {
-                    write("HTTP/1.1 204 No Content\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".toByteArray())
+                    write(response(reply))
                     flush()
                 }
             }
@@ -77,8 +90,22 @@ object InspectorBridge {
         }
     }
 
-    /** Read the request line + headers (bytes, up to CRLFCRLF). Returns method + Content-Length. */
-    private fun readHead(ins: InputStream): Pair<String, Int> {
+    private fun response(json: String?): ByteArray {
+        if (json == null) return "HTTP/1.1 204 No Content\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".toByteArray()
+        val body = json.toByteArray(Charsets.UTF_8)
+        val head = "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\n\r\n"
+        return head.toByteArray() + body
+    }
+
+    private fun query(target: String, key: String): String =
+        target.substringAfter('?', "").split('&')
+            .firstOrNull { it.substringBefore('=') == key }
+            ?.substringAfter('=')
+            ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+            .orEmpty()
+
+    /** Read the request line + headers (bytes, up to CRLFCRLF). Returns method, target and Content-Length. */
+    private fun readHead(ins: InputStream): Triple<String, String, Int> {
         val head = StringBuilder()
         var last4 = 0
         while (true) {
@@ -91,6 +118,7 @@ object InspectorBridge {
         }
         val lines = head.toString().split("\r\n")
         val method = lines.firstOrNull()?.substringBefore(' ') ?: ""
+        val target = lines.firstOrNull()?.split(' ')?.getOrNull(1) ?: "/"
         var len = 0
         for (line in lines.drop(1)) {
             val idx = line.indexOf(':')
@@ -98,7 +126,7 @@ object InspectorBridge {
                 len = line.substring(idx + 1).trim().toIntOrNull() ?: 0
             }
         }
-        return method to len.coerceAtMost(MAX_BODY)
+        return Triple(method, target, len.coerceAtMost(MAX_BODY))
     }
 
     private fun readBody(ins: InputStream, length: Int): String {

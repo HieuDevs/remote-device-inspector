@@ -197,6 +197,10 @@ class ScreenShareService : Service(), RelayClient.Listener {
         ControlService.instance?.handle(msg)
     }
 
+    override fun onFs(msg: JSONObject) {
+        FileOps.handle(this, msg) { relay?.sendJson(Protocol.FSRES, it) }
+    }
+
     // --- lifecycle ---
 
     override fun onDestroy() {
