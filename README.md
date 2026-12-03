@@ -4,16 +4,33 @@
 
 See every API call your mobile app makes, and control an Android phone from your browser. Self-hosted, no root, no CA certificate.
 
-![API inspector](docs/media/api-demo.gif)
-
 ## Why
 
-- **Debug APIs without guesswork.** Full headers and bodies, HTTPS included, never truncated. JSON, SSE, images, PDF, WebSocket frames: each shown the right way.
-- **Help users on their own phone.** They read you a 9-digit code; you see their screen, tap, type and browse files. They can stop at any time.
-- **Works anywhere.** Phone and browser both dial out to the relay, so no public IP is needed. Works over USB, Wi-Fi or an HTTPS tunnel.
-- **Five-minute setup.** One interceptor in your app (Flutter, Android, iOS, React Native) or none at all with the HTTP proxy.
+- **Debug APIs without guesswork.** See every request your app makes, HTTPS included.
+- **Support users remotely.** See and control their Android phone from your browser, wherever they are.
+- **No infrastructure.** Phone and browser both dial out to the relay. No public IP, no VPN, no root.
+
+## API inspector
+
+![API inspector](docs/media/api-demo.gif)
+
+- Full headers and bodies, never truncated. JSON, SSE, NDJSON, images, PDF, media and WebSocket frames each get the right viewer.
+- Filter (`status:5xx`, `ms:>500`, `host:api`), search inside bodies, resend or edit a request, copy as cURL, export HAR.
+- One interceptor in your app (Flutter, Android, iOS, React Native), or no code at all with the HTTP proxy.
+
+## Remote control
 
 ![Android remote control](docs/media/device-demo.gif)
+
+- **Live screen** in the browser (hardware H.264), with tap, swipe, scroll, typing and Back / Home / Recents / Lock.
+- **The phone's network traffic** right next to the screen.
+- **Files**: browse, preview, download, upload, rename and delete in the phone's storage.
+- **From anywhere**: the user installs Remote Agent, taps **Start sharing** and reads you a 9-digit code. Over the internet, run `make tunnel` and give the user the domain.
+- **The user stays in control**: sharing stops from the notification at any time. Without the Accessibility permission the session is view-only.
+
+| On the phone | In your browser |
+| :---: | :---: |
+| <img src="docs/media/phone-agent.png" alt="Remote Agent app" width="240"> | <img src="docs/media/device-files.png" alt="Phone screen and files in the dashboard" width="600"> |
 
 ## Quick start
 

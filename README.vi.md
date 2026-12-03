@@ -4,16 +4,33 @@
 
 Xem mọi request API mà app mobile gửi đi, và điều khiển điện thoại Android ngay trên trình duyệt. Tự host, không cần root, không cần cài chứng chỉ CA.
 
-![Soi API](docs/media/api-demo.gif)
-
 ## Lợi ích
 
-- **Debug API mà không phải đoán.** Đủ headers và body, cả HTTPS, không bao giờ bị cắt. JSON, SSE, ảnh, PDF, frame WebSocket đều hiển thị đúng kiểu.
-- **Hỗ trợ người dùng ngay trên máy của họ.** Họ đọc cho bạn mã 9 số; bạn thấy màn hình, chạm, gõ phím và duyệt file. Họ dừng được bất cứ lúc nào.
-- **Dùng được ở mọi nơi.** Điện thoại và trình duyệt đều tự kết nối ra relay, không cần IP công khai. Chạy qua USB, Wi-Fi hoặc tunnel HTTPS.
-- **Setup trong 5 phút.** Thêm một interceptor vào app (Flutter, Android, iOS, React Native), hoặc không cần sửa app nếu dùng HTTP proxy.
+- **Debug API mà không phải đoán.** Thấy mọi request app gửi đi, cả HTTPS.
+- **Hỗ trợ người dùng từ xa.** Xem và điều khiển điện thoại Android của họ ngay trên trình duyệt, họ ở đâu cũng được.
+- **Không cần hạ tầng.** Điện thoại và trình duyệt đều tự kết nối ra relay. Không cần IP công khai, VPN hay root.
+
+## Soi API
+
+![Soi API](docs/media/api-demo.gif)
+
+- Đủ headers và body, không bao giờ bị cắt. JSON, SSE, NDJSON, ảnh, PDF, media và frame WebSocket đều có trình xem phù hợp.
+- Lọc (`status:5xx`, `ms:>500`, `host:api`), tìm trong body, gửi lại hoặc sửa rồi gửi, copy dạng cURL, xuất HAR.
+- Thêm một interceptor vào app (Flutter, Android, iOS, React Native), hoặc không sửa code nếu dùng HTTP proxy.
+
+## Điều khiển từ xa
 
 ![Điều khiển Android](docs/media/device-demo.gif)
+
+- **Màn hình trực tiếp** trên trình duyệt (H.264 phần cứng): chạm, vuốt, cuộn, gõ phím, và các nút Back / Home / Recents / Lock.
+- **Traffic mạng của điện thoại** hiện ngay cạnh màn hình.
+- **Files**: duyệt, xem trước, tải về, upload, đổi tên và xoá file trong bộ nhớ máy.
+- **Ở đâu cũng được**: người dùng cài Remote Agent, bấm **Start sharing** và đọc cho bạn mã 9 số. Qua internet thì chạy `make tunnel` và gửi domain cho người dùng.
+- **Người dùng luôn nắm quyền**: dừng chia sẻ bất cứ lúc nào từ thanh thông báo. Không cấp quyền Accessibility thì phiên chỉ xem được.
+
+| Trên điện thoại | Trên trình duyệt |
+| :---: | :---: |
+| <img src="docs/media/phone-agent.png" alt="App Remote Agent" width="240"> | <img src="docs/media/device-files.png" alt="Màn hình điện thoại và file trên dashboard" width="600"> |
 
 ## Bắt đầu nhanh
 
