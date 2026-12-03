@@ -81,5 +81,5 @@ Finish with: what is running (ports, background processes and how to stop them),
 ## Notes
 
 - Development with hot reload: `make dev` → http://localhost:5173 (the relay on :8080 keeps serving the last build).
-- Getting real app traffic in (interceptor snippets, HTTP proxy, ingest fields): see [README.md](README.md).
+- Getting real app traffic in (interceptor snippets, HTTP proxy, ingest fields): see [docs/reference.md](docs/reference.md).
 - Do not commit `android/local.properties`, `node_modules/` or `dist/`.
